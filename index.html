@@ -113,7 +113,7 @@
       letter-spacing: 0.04em;
     }
 
-    /* Stage 2: Flower Burst Overlay */
+    /* Stage 2: Dense Floral Surge Transition */
     .bloom-layer {
       position: fixed;
       inset: 0;
@@ -121,7 +121,7 @@
       z-index: 20;
       overflow: hidden;
       opacity: 0;
-      transition: opacity 0.5s ease;
+      transition: opacity 0.55s ease;
     }
 
     .bloom-layer.active {
@@ -136,8 +136,10 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      transform: translate(-50%, -50%) scale(0.1);
-      transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s ease;
+      transform: translate(-50%, -50%) scale(0.05);
+      transition:
+        transform var(--dur, 1.35s) cubic-bezier(0.14, 0.9, 0.22, 1) var(--delay, 0ms),
+        opacity 0.65s ease var(--fade-delay, 900ms);
       will-change: transform, opacity;
     }
 
@@ -187,18 +189,6 @@
       box-shadow: var(--shadow);
     }
 
-    .paperclip {
-      position: absolute;
-      top: -10px;
-      right: 28px;
-      width: 18px;
-      height: 40px;
-      border: 2.5px solid #9a948c;
-      border-radius: 999px;
-      border-bottom: none;
-      transform: rotate(12deg);
-    }
-
     .letter-header {
       display: flex;
       justify-content: space-between;
@@ -209,6 +199,28 @@
       color: var(--muted);
     }
 
+    .stamp-group {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .paperclip {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-8deg);
+      width: 16px;
+      height: 36px;
+      border: 2.2px solid #9a948c;
+      border-radius: 999px;
+      border-bottom: none;
+      z-index: 2;
+      pointer-events: none;
+    }
+
     .stamp {
       width: 46px;
       height: 54px;
@@ -217,7 +229,8 @@
       display: grid;
       place-items: center;
       font-size: 20px;
-      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
     }
 
     .letter-body {
@@ -227,7 +240,7 @@
       min-height: 96px;
       padding-top: 8px;
       direction: rtl;
-      text-align: right;
+      text-align: center;
     }
 
     .letter-body p + p {
@@ -260,11 +273,6 @@
       background: var(--ink);
       color: #ffffff;
       border-color: var(--ink);
-    }
-
-    .btn-secondary {
-      background: var(--paper);
-      color: var(--ink);
     }
 
     .meta-note {
@@ -397,13 +405,15 @@
     <div class="container">
       <div class="left-col">
         <article class="letter-card">
-          <div class="paperclip" aria-hidden="true"></div>
           <div class="letter-header">
             <div>
               <div><strong>To:</strong> وصال</div>
               <div><strong>From:</strong> حسين</div>
             </div>
-            <div class="stamp" aria-hidden="true">❀</div>
+            <div class="stamp-group">
+              <div class="paperclip" aria-hidden="true"></div>
+              <div class="stamp" aria-hidden="true">❀</div>
+            </div>
           </div>
           <div class="letter-body" lang="ar" dir="rtl">
             <p>أحبج يا وردة حسين الغالية</p>
@@ -413,7 +423,6 @@
 
         <div class="actions-box">
           <button class="btn btn-primary" id="startGardenBtn" type="button">Start Your Own Garden</button>
-          <button class="btn btn-secondary" id="shareGiftBtn" type="button">Share This Gift</button>
           <p class="meta-note">This bouquet blooms for 7 days</p>
         </div>
       </div>
@@ -479,20 +488,65 @@
     const envelopeScreen = document.getElementById("envelopeScreen");
     const bloomLayer = document.getElementById("bloomLayer");
     const giftView = document.getElementById("giftView");
-    const shareGiftBtn = document.getElementById("shareGiftBtn");
     const startGardenBtn = document.getElementById("startGardenBtn");
 
-    const colors = ["#e88d72", "#f4b942", "#7aa2e3", "#d9729a", "#f7f4ed", "#c95b48"];
+    const floralPalette = [
+      { petal: "#e88a72", inner: "#f7c29b", center: "#f4b942" }, // coral rose
+      { petal: "#7fa4e8", inner: "#adc8f7", center: "#f7dc6f" }, // blue hydrangea
+      { petal: "#e59ab0", inner: "#f8c8d6", center: "#fce38a" }, // pink peony
+      { petal: "#f2b84b", inner: "#fce08b", center: "#7a4928" }, // sunflower / marigold
+      { petal: "#c47d9e", inner: "#e6b8ce", center: "#f9e79f" }, // mauve blossom
+      { petal: "#fffdf8", inner: "#f3ece0", center: "#f4b942" }  // white daisy
+    ];
 
-    function createFlowerSvg(color, size) {
+    function createDetailedFlowerSvg(palette, size, variant) {
+      if (variant % 3 === 0) {
+        // Layered rosette / peony
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 80 80">
+            <circle cx="40" cy="18" r="14" fill="${palette.petal}" />
+            <circle cx="59" cy="32" r="14" fill="${palette.petal}" />
+            <circle cx="52" cy="56" r="14" fill="${palette.petal}" />
+            <circle cx="28" cy="56" r="14" fill="${palette.petal}" />
+            <circle cx="21" cy="32" r="14" fill="${palette.petal}" />
+            <circle cx="40" cy="25" r="11" fill="${palette.inner}" />
+            <circle cx="51" cy="36" r="11" fill="${palette.inner}" />
+            <circle cx="46" cy="50" r="11" fill="${palette.inner}" />
+            <circle cx="34" cy="50" r="11" fill="${palette.inner}" />
+            <circle cx="29" cy="36" r="11" fill="${palette.inner}" />
+            <circle cx="40" cy="40" r="8" fill="${palette.center}" />
+          </svg>
+        `;
+      }
+      if (variant % 3 === 1) {
+        // Cluster blossom (hydrangea / wildflower)
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 80 80">
+            <circle cx="26" cy="26" r="13" fill="${palette.petal}" />
+            <circle cx="54" cy="26" r="13" fill="${palette.inner}" />
+            <circle cx="26" cy="54" r="13" fill="${palette.inner}" />
+            <circle cx="54" cy="54" r="13" fill="${palette.petal}" />
+            <circle cx="40" cy="20" r="12" fill="${palette.inner}" />
+            <circle cx="40" cy="60" r="12" fill="${palette.petal}" />
+            <circle cx="20" cy="40" r="12" fill="${palette.petal}" />
+            <circle cx="60" cy="40" r="12" fill="${palette.inner}" />
+            <circle cx="40" cy="40" r="14" fill="${palette.petal}" />
+            <circle cx="40" cy="40" r="6" fill="${palette.center}" />
+          </svg>
+        `;
+      }
+      // Daisy / sun bloom
       return `
-        <svg width="${size}" height="${size}" viewBox="0 0 60 60">
-          <circle cx="30" cy="14" r="10" fill="${color}" />
-          <circle cx="45" cy="25" r="10" fill="${color}" />
-          <circle cx="39" cy="43" r="10" fill="${color}" />
-          <circle cx="21" cy="43" r="10" fill="${color}" />
-          <circle cx="15" cy="25" r="10" fill="${color}" />
-          <circle cx="30" cy="30" r="9" fill="#f9e076" />
+        <svg width="${size}" height="${size}" viewBox="0 0 80 80">
+          <ellipse cx="40" cy="17" rx="8" ry="14" fill="${palette.petal}" />
+          <ellipse cx="40" cy="63" rx="8" ry="14" fill="${palette.petal}" />
+          <ellipse cx="17" cy="40" rx="14" ry="8" fill="${palette.petal}" />
+          <ellipse cx="63" cy="40" rx="14" ry="8" fill="${palette.petal}" />
+          <ellipse cx="24" cy="24" rx="8" ry="13" transform="rotate(-45 24 24)" fill="${palette.inner}" />
+          <ellipse cx="56" cy="24" rx="8" ry="13" transform="rotate(45 56 24)" fill="${palette.inner}" />
+          <ellipse cx="24" cy="56" rx="8" ry="13" transform="rotate(45 24 56)" fill="${palette.inner}" />
+          <ellipse cx="56" cy="56" rx="8" ry="13" transform="rotate(-45 56 56)" fill="${palette.inner}" />
+          <circle cx="40" cy="40" r="11" fill="${palette.center}" />
         </svg>
       `;
     }
@@ -500,66 +554,61 @@
     openEnvelopeBtn.addEventListener("click", () => {
       envelope.classList.add("open");
       bloomLayer.innerHTML = "";
+      bloomLayer.classList.remove("fade-out");
 
-      const count = 48;
-      const maxRadius = Math.max(window.innerWidth, window.innerHeight) * 0.78;
+      const count = 130;
+      const diag = Math.hypot(window.innerWidth, window.innerHeight) * 0.62;
 
       for (let i = 0; i < count; i++) {
         const el = document.createElement("div");
         el.className = "flower-item";
-        const size = 44 + (i % 4) * 18;
-        el.innerHTML = createFlowerSvg(colors[i % colors.length], size);
-        bloomLayer.appendChild(el);
 
-        const angle = (i / count) * Math.PI * 2 + (i % 5) * 0.15;
-        const dist = ((i % 6) / 5) * maxRadius + 40;
+        const palette = floralPalette[i % floralPalette.length];
+        const size = 64 + (i % 5) * 20;
+        el.innerHTML = createDetailedFlowerSvg(palette, size, i);
+
+        // Spiral-layered distribution so flowers pack densely and fill the screen
+        const layerRatio = Math.sqrt((i + 0.5) / count);
+        const angle = i * 2.3999632; // golden angle for even, organic packing
+        const dist = layerRatio * diag;
         const tx = Math.cos(angle) * dist;
         const ty = Math.sin(angle) * dist;
-        const rot = (i * 37) % 360;
+        const rot = ((i * 53) % 360) - 180;
+        const scaleEnd = 1.15 + (i % 4) * 0.22;
+        const delayMs = Math.round(layerRatio * 340 + (i % 6) * 25);
+        const durMs = 1150 + (i % 4) * 140;
+        const fadeDelayMs = 1050 + Math.round(layerRatio * 220);
+
+        el.style.setProperty("--delay", `${delayMs}ms`);
+        el.style.setProperty("--dur", `${durMs}ms`);
+        el.style.setProperty("--fade-delay", `${fadeDelayMs}ms`);
+
+        bloomLayer.appendChild(el);
 
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
-            el.style.transform = `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) rotate(${rot}deg) scale(1.25)`;
+            el.style.transform = `translate(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px)) rotate(${rot}deg) scale(${scaleEnd})`;
           });
         });
       }
 
       setTimeout(() => {
         bloomLayer.classList.add("active");
-      }, 80);
+      }, 60);
 
       setTimeout(() => {
         envelopeScreen.classList.add("hidden");
         giftView.classList.add("visible");
-      }, 650);
+      }, 780);
 
       setTimeout(() => {
         bloomLayer.classList.add("fade-out");
-      }, 1150);
+      }, 1450);
 
       setTimeout(() => {
         bloomLayer.classList.remove("active", "fade-out");
         bloomLayer.innerHTML = "";
-      }, 1700);
-    });
-
-    shareGiftBtn.addEventListener("click", async () => {
-      const shareData = {
-        title: "A Bouquet for وصال",
-        text: "أحبج يا وردة حسين الغالية — وصال نور عيوني وقلبي 🤍",
-        url: window.location.href
-      };
-      if (navigator.share) {
-        try {
-          await navigator.share(shareData);
-        } catch (_) {}
-      } else if (navigator.clipboard) {
-        await navigator.clipboard.writeText(window.location.href);
-        shareGiftBtn.textContent = "Link Copied";
-        setTimeout(() => {
-          shareGiftBtn.textContent = "Share This Gift";
-        }, 1800);
-      }
+      }, 2050);
     });
 
     startGardenBtn.addEventListener("click", () => {
