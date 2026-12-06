@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For Wesal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#FBEAF0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px}
+.g{position:relative;width:100%;max-width:600px;height:78vh;min-height:460px;border-radius:20px;overflow:hidden;background:#FCEBEB;cursor:pointer;touch-action:manipulation;border:1px solid #F7C1C1}
+.f{position:absolute;bottom:0;transform-origin:bottom center;transform:scaleY(0);transition:transform 1.3s cubic-bezier(.2,1.4,.4,1)}
+.f.on{transform:scaleY(1)}
+.hd{transform-box:fill-box;transform-origin:center;animation:sw 4s ease-in-out infinite alternate}
+@keyframes sw{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.crown{text-align:center;position:absolute;top:18px;left:0;right:0;color:#A32D2D;font-size:26px}
+.name{font-family:Georgia,serif;font-size:36px;color:#6B0F1A;text-align:center;position:absolute;top:48px;left:0;right:0}
+.msg{font-family:Georgia,serif;font-size:19px;color:#791F1F;text-align:center;position:absolute;top:102px;left:0;right:0;padding:0 20px;transition:opacity .6s}
+.sub{font-size:13px;color:#A32D2D;text-align:center;position:absolute;top:138px;left:0;right:0}
+.h{position:absolute;color:#E24B4A;font-size:20px;animation:up 3s linear forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-260px);opacity:0}}
+.btns{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+button{font-size:15px;padding:10px 18px;border-radius:999px;border:1px solid #A32D2D;background:#fff;color:#791F1F;cursor:pointer}
+button:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+<div class="g" id="g">
+<div class="crown"><i class="ti ti-crown"></i></div>
+<div class="name">Wesal</div>
+<div class="msg" id="m">Every flower here belongs to my flower princess</div>
+<div class="sub">Tap anywhere to grow a flower for you</div>
+<svg width="100%" height="60" viewBox="0 0 550 60" preserveAspectRatio="none" style="position:absolute;bottom:0;left:0;z-index:5"><path d="M0 30 Q140 5 275 28 T550 22 V60 H0Z" fill="#97C459"/><path d="M0 42 Q160 25 300 40 T550 36 V60 H0Z" fill="#639922"/></svg>
+</div>
+<div class="btns">
+<button id="b"><i class="ti ti-heart"></i> Another note</button>
+<button id="c"><i class="ti ti-flower"></i> Bouquet for Wesal</button>
+</div>
+<script>
+const g=document.getElementById('g'),m=document.getElementById('m');
+const pal=[['#4A0E1C','#800020','#B03A54'],['#5A0A14','#8E1B2C','#C0394B'],['#791F1F','#A32D2D','#E24B4A'],['#6B0F1A','#B0263A','#E86A7A'],['#501313','#A32D2D','#F09595']];
+const notes=['Wesal, you make every day softer','The flower princess deserves a whole garden','My favourite place is next to you, Wesal','Roses are red, but none bloom like you','I would pick you, every single time','The world is prettier with you in it','Thank you for being my Wesal','Every petal here is a reason I love you'];
+let ni=0;
+const P=(l,w)=>`M0 0 C${-w} ${-l*.3} ${-w} ${-l*.95} 0 ${-l} C${w} ${-l*.95} ${w} ${-l*.3} 0 0Z`;
+const Q=(l,w)=>`M0 0 Q${-w} ${-l*.55} 0 ${-l} Q${w} ${-l*.55} 0 0Z`;
+function ring(n,l,w,f,s,off,pt){let o='';for(let i=0;i<n;i++)o+=`<path d="${pt?Q(l,w):P(l,w)}" fill="${f}" stroke="${s}" stroke-width=".7" transform="rotate(${off+i*360/n})"/>`;return o}
+function rose([d,mi,l]){return ring(5,24,15,l,d,0)+ring(5,19,12,mi,d,36)+ring(5,13,9,mi,d,10)+`<circle r="7" fill="${d}"/><path d="M-5 1 A5 5 0 1 1 3 4 A3 3 0 1 1 -1 -2" fill="none" stroke="${l}" stroke-width="1.4"/>`}
+function peony([d,mi,l]){return ring(11,25,10,l,mi,0)+ring(10,20,9,l,d,16)+ring(9,15,8,mi,d,8)+ring(7,10,6,mi,d,25)+ring(5,6,4,d,d,0)}
+function dahlia([d,mi,l]){return ring(16,27,5,l,mi,0,1)+ring(14,21,5,mi,d,12,1)+ring(12,14,4,d,d,6,1)+`<circle r="4" fill="#412402"/>`}
+function tulip([d,mi,l]){return `<path d="M-12 4 Q-20 -18 -8 -30 Q0 -20 0 4Z" fill="${mi}" stroke="${d}" stroke-width=".7"/><path d="M12 4 Q20 -18 8 -30 Q0 -20 0 4Z" fill="${mi}" stroke="${d}" stroke-width=".7"/><path d="M-11 6 Q-14 -20 0 -32 Q14 -20 11 6 Q0 12 -11 6Z" fill="${l}" stroke="${d}" stroke-width=".7"/><path d="M-4 -2 Q-5 -18 0 -26" fill="none" stroke="#FCEBEB" stroke-width="1.2" opacity=".5"/>`}
+function bud([d,mi,l]){return `<path d="M0 6 Q-11 -6 0 -24 Q11 -6 0 6Z" fill="${mi}" stroke="${d}" stroke-width=".7"/><path d="M0 4 Q-5 -8 2 -20" fill="none" stroke="${l}" stroke-width="1.3"/><path d="M0 8 Q-12 2 -12 -8 Q-4 0 0 4 Q4 0 12 -8 Q12 2 0 8Z" fill="#3B6D11"/>`}
+function breath(){let o='';for(let i=0;i<9;i++){const x=(Math.random()-.5)*36,y=-Math.random()*26;o+=`<path d="M0 10 Q${x/2} 0 ${x} ${y}" stroke="#639922" stroke-width=".8" fill="none"/><circle cx="${x}" cy="${y}" r="${2+Math.random()*1.5}" fill="#FFFFFF" stroke="#F7C1C1" stroke-width=".5"/>`}return o}
+const kinds=[rose,rose,rose,peony,peony,dahlia,tulip,bud,breath];
+function leaf(y,s){return `<path d="M0 ${y} Q${18*s} ${y-12} ${24*s} ${y-28} Q${6*s} ${y-20} 0 ${y}Z" fill="#3B6D11"/><path d="M0 ${y} Q${12*s} ${y-14} ${22*s} ${y-26}" stroke="#97C459" stroke-width=".7" fill="none"/>`}
+function plant(xPct){
+const H=g.clientHeight,h=110+Math.random()*Math.min(200,H*0.4),c=pal[Math.floor(Math.random()*pal.length)],k=kinds[Math.floor(Math.random()*kinds.length)],sz=.9+Math.random()*.35,cv=(Math.random()-.5)*24;
+const d=document.createElement('div');d.className='f';d.style.left=`calc(${xPct}% - 36px)`;
+d.innerHTML=`<svg width="72" height="${h+44}" viewBox="-36 -44 72 ${h+44}"><path d="M0 ${h} Q${cv} ${h/2} 0 0" stroke="#27500A" stroke-width="3" fill="none"/>${leaf(h*.62,1)}${leaf(h*.8,-1)}<g class="hd" style="animation-delay:${-Math.random()*4}s"><g transform="scale(${sz})">${k(c)}</g></g></svg>`;
+g.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')));
+const t=document.createElement('i');t.className='ti ti-heart h';t.style.left=xPct+'%';t.style.bottom=(h+20)+'px';g.appendChild(t);setTimeout(()=>t.remove(),3000);
+const fl=g.querySelectorAll('.f');if(fl.length>40)fl[0].remove();
+}
+function note(){m.style.opacity=0;setTimeout(()=>{m.textContent=notes[ni++%notes.length];m.style.opacity=1},400)}
+g.addEventListener('click',e=>{const r=g.getBoundingClientRect();plant(((e.clientX-r.left)/r.width)*100);if(Math.random()<.35)note()});
+document.getElementById('b').onclick=note;
+document.getElementById('c').onclick=()=>{for(let i=0;i<10;i++)setTimeout(()=>plant(6+i*9.6+Math.random()*4),i*140);note()};
+[12,35,60,86].forEach((x,i)=>setTimeout(()=>plant(x),300+i*250));
+</script>
+</body>
+</html>
